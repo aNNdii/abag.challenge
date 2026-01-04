@@ -1,0 +1,64 @@
+swagger: "2.0"
+info:
+  description: "Advanced Blockchain AG coding challenge API documentation"
+  version: "1.0.0"
+  title: "Advanced Blockchain AG"
+host: "localhost:8080"
+basePath: "/"
+schemes:
+- "http"
+paths:
+  /export/analytics:
+    get:
+      tags:
+      - "export"
+      summary: "Get growth statistics for given timespan"
+      description: "Returns growth statistics for volume, high and low for given timespan"
+      produces:
+      - "application/json"
+      parameters:
+      - name: "from"
+        in: "query"
+        description: "Start date for statistics timespan"
+        required: true
+        type: "string"
+      - name: "to"
+        in: "query"
+        description: "End date for statistics timespan"
+        required: true
+        type: "string"
+      responses:
+        "200":
+          description: "successful operation"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Analytics"
+        "400":
+          description: "Invalid timespan value"
+        "500":
+          description: "Internal server error"
+definitions:
+  Analytics:
+    type: "object"
+    properties:
+      from:
+        type: "string"
+      to:
+        type: "string"
+      market_pair:
+        type: "object"
+        additionalProperties:
+          $ref: "#/definitions/AnalyticsGrowth"
+  AnalyticsGrowth:
+    type: "object"
+    properties:
+      volume_growth: 
+        type: "number"
+        format: "float"
+      high_growth:
+        type: "number"
+        format: "float"
+      low_growth:
+        type: "number"
+        format: "float"

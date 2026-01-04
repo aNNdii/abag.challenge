@@ -1,0 +1,52 @@
+version: "3"
+services:
+  api:
+    image: golang:alpine
+    container_name: abag_api
+    volumes:
+      - ./..:/go/src/go-with-compose
+    working_dir: /go/src/go-with-compose
+    ports:
+      - "8080:8080"
+    command: go run cmd/AnalyticsAPI/main.go
+    depends_on:
+      - database
+    links:
+      - database
+    networks:
+      - abag
+
+  crawler:
+    image: golang:alpine
+    container_name: abag_crawler
+    volumes:
+      - ./..:/go/src/go-with-compose
+    working_dir: /go/src/go-with-compose
+    command: go run cmd/ExchangeRateCrawler/main.go
+    depends_on:
+      - database
+    links:
+      - database
+    networks:
+      - abag
+
+  database:
+    image: mysql:5.7
+    container_name: abag_database
+    ports:
+      - 3306:3306
+    environment:
+      - MYSQL_ROOT_HOST=localhost
+      - MYSQL_USER=
+      - MYSQL_PASSWORD=
+      - MYSQL_DATABASE=abag
+      - MYSQL_ROOT_PASSWORD=
+    volumes:
+      - ./../build/docker/database:/var/lib/mysql
+      - ./../scripts:/docker-entrypoint-initdb.d
+    networks:
+      - abag
+
+networks:
+  abag:
+    driver: bridge
